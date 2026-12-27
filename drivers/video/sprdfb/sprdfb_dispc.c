@@ -637,9 +637,7 @@ static void dispc_run(struct sprdfb_device *dev)
 
 			dispc_ctx.is_first_frame = false;
 		} else {
-#ifndef CONFIG_FB_TRIPLE_FRAMEBUFFER
 			dispc_sync(dev);
-#endif
 		}
 	}else{
 		dispc_ctx.vsync_done = 0;
