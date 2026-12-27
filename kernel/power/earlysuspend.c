@@ -154,10 +154,21 @@ abort:
 	mutex_unlock(&early_suspend_lock);
 }
 
+/* set while the panel is blanked by userspace (FBIOBLANK) */
+static bool es_fb_blanked;
+
 void request_suspend_state(suspend_state_t new_state)
 {
 	unsigned long irqflags;
 	int old_sleep;
+
+	/*
+	 * Android 10 keeps writing "mem" from its suspend service. Honour it
+	 * only while the screen is off, or touch keys and the panel are
+	 * switched off again right after wake-up.
+	 */
+	if (new_state != PM_SUSPEND_ON && !es_fb_blanked)
+		return;
 
 	spin_lock_irqsave(&state_lock, irqflags);
 	old_sleep = state & SUSPEND_REQUESTED;
@@ -192,7 +203,7 @@ suspend_state_t get_suspend_state(void)
 }
 
 /*
- * Android 9 never writes "on" to /sys/power/state, so late_resume (touch,
+ * Android 9 and 10 never write "on" to /sys/power/state, so late_resume (touch,
  * keys, ...) would never run. Resume when the framebuffer is unblanked.
  */
 static int es_fb_notify(struct notifier_block *nb, unsigned long event,
@@ -200,9 +211,11 @@ static int es_fb_notify(struct notifier_block *nb, unsigned long event,
 {
 	struct fb_event *ev = data;
 
-	if (event == FB_EVENT_BLANK && ev && ev->data &&
-	    *(int *)ev->data == FB_BLANK_UNBLANK)
-		request_suspend_state(PM_SUSPEND_ON);
+	if (event == FB_EVENT_BLANK && ev && ev->data) {
+		es_fb_blanked = *(int *)ev->data != FB_BLANK_UNBLANK;
+		if (!es_fb_blanked)
+			request_suspend_state(PM_SUSPEND_ON);
+	}
 	return 0;
 }
 
