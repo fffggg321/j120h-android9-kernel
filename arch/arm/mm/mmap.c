@@ -30,6 +30,11 @@ static int mmap_is_legacy(void)
 	return sysctl_legacy_va_layout;
 }
 
+/* Android 8 init пишет в /proc/sys/vm/mmap_rnd_bits (бэкпорт) */
+int mmap_rnd_bits = 8;
+int mmap_rnd_bits_min = 8;
+int mmap_rnd_bits_max = 16;
+
 static unsigned long mmap_base(unsigned long rnd)
 {
 	unsigned long gap = rlimit(RLIMIT_STACK);
@@ -176,7 +181,7 @@ void arch_pick_mmap_layout(struct mm_struct *mm)
 	/* 8 bits of randomness in 20 address space bits */
 	if ((current->flags & PF_RANDOMIZE) &&
 	    !(current->personality & ADDR_NO_RANDOMIZE))
-		random_factor = (get_random_int() % (1 << 8)) << PAGE_SHIFT;
+		random_factor = (get_random_int() % (1 << mmap_rnd_bits)) << PAGE_SHIFT;
 
 	if (mmap_is_legacy()) {
 		mm->mmap_base = TASK_UNMAPPED_BASE + random_factor;

@@ -15,6 +15,8 @@
  * GNU General Public License for more details.
  */
 
+#include <linux/delay.h>
+#include <linux/moduleparam.h>
 #include "wlan_common.h"
 #include "wlan_cmd.h"
 #include "wlan_cfg80211.h"
@@ -815,6 +817,21 @@ int wlan_cmd_update_ft_ies(unsigned char vif_id,
 	return ret;
 }
 
+/* j120h port: CP2 hangs if SET_SCAN arrives too soon after SET_DEV_OPEN */
+unsigned long wlan_last_open_jiffies;
+static unsigned int scan_guard_ms = 0;
+module_param(scan_guard_ms, uint, 0644);
+
+void wlan_scan_guard_wait(void)
+{
+	unsigned long until = wlan_last_open_jiffies + msecs_to_jiffies(scan_guard_ms);
+	if (wlan_last_open_jiffies && time_before(jiffies, until)) {
+		unsigned int ms = jiffies_to_msecs(until - jiffies);
+		printk("[SC2331] scan guard: wait %u ms after dev open\n", ms);
+		msleep(ms);
+	}
+}
+
 int wlan_cmd_mac_open(unsigned char vif_id, unsigned char mode,
 		      unsigned char *mac_addr)
 {
@@ -837,6 +854,7 @@ int wlan_cmd_mac_open(unsigned char vif_id, unsigned char mode,
 	    wlan_cmd_send_recv(vif_id, (unsigned char *)open,
 			       sizeof(struct wlan_cmd_mac_open),
 			       WIFI_CMD_SET_DEV_OPEN, 8000);
+	wlan_last_open_jiffies = jiffies;
 	return ret;
 }
 

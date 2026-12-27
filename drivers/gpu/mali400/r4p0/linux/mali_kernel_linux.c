@@ -899,6 +899,11 @@ static int mali_ioctl(struct inode *inode, struct file *filp, unsigned int cmd, 
 		break;
 #endif
 
+	case MALI_IOC_MEM_GET_BIG_BLOCK: /* r4p1 userspace: not supported */
+	case MALI_IOC_MEM_FREE_BIG_BLOCK:
+		err = -ENOTTY;
+		break;
+
 	case MALI_IOC_PP_START_JOB:
 		BUILD_BUG_ON(!IS_ALIGNED(sizeof(_mali_uk_pp_start_job_s), sizeof(u64)));
 		err = pp_start_job_wrapper(session_data, (_mali_uk_pp_start_job_s __user *)arg);

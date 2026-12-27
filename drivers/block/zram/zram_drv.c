@@ -1261,3 +1261,9 @@ MODULE_PARM_DESC(num_devices, "Number of zram devices");
 MODULE_LICENSE("Dual BSD/GPL");
 MODULE_AUTHOR("Nitin Gupta <ngupta@vflare.org>");
 MODULE_DESCRIPTION("Compressed RAM Block Device");
+
+/* заглушка для Samsung lowmemorykiller (в старом staging-zram эта функция была) */
+ssize_t zram_mem_free_percent(void)
+{
+	return 100;
+}

@@ -222,6 +222,9 @@ static int sysrq_sysctl_handler(ctl_table *table, int write,
 #endif
 
 static struct ctl_table kern_table[];
+#ifdef CONFIG_ARM
+extern int mmap_rnd_bits, mmap_rnd_bits_min, mmap_rnd_bits_max;
+#endif
 static struct ctl_table vm_table[];
 static struct ctl_table fs_table[];
 static struct ctl_table debug_table[];
@@ -1400,6 +1403,17 @@ static struct ctl_table vm_table[] = {
 		.maxlen		= sizeof(sysctl_stat_interval),
 		.mode		= 0644,
 		.proc_handler	= proc_dointvec_jiffies,
+	},
+#endif
+#ifdef CONFIG_ARM
+	{
+		.procname	= "mmap_rnd_bits",
+		.data		= &mmap_rnd_bits,
+		.maxlen		= sizeof(int),
+		.mode		= 0600,
+		.proc_handler	= proc_dointvec_minmax,
+		.extra1		= &mmap_rnd_bits_min,
+		.extra2		= &mmap_rnd_bits_max,
 	},
 #endif
 #ifdef CONFIG_MMU

@@ -176,6 +176,8 @@ source "drivers/sipc/Kconfig"
 
 source "drivers/sensor/Kconfig"
 
+source "drivers/android/Kconfig"
+
 source "drivers/iq/Kconfig"
 
 source "drivers/autotst/Kconfig"

@@ -149,7 +149,7 @@ static struct policydb_compat_info policydb_compat[] = {
 		.ocon_num	= OCON_NUM,
 	},
 	{
-		.version	= POLICYDB_VERSION_IOCTL_OPERATIONS,
+		.version	= POLICYDB_VERSION_XPERMS_IOCTL,
 		.sym_num	= SYM_NUM,
 		.ocon_num	= OCON_NUM,
 	},
@@ -1181,21 +1181,27 @@ static void type_set_init(struct type_set *t)
 	ebitmap_init(&t->types);
 	ebitmap_init(&t->negset);
 }
- static int type_set_read(struct type_set *t, void *fp)
+
+static int type_set_read(struct type_set *t, void *fp)
 {
 	__le32 buf[1];
 	int rc;
- 	if (ebitmap_read(&t->types, fp))
+
+	if (ebitmap_read(&t->types, fp))
 		return -EINVAL;
 	if (ebitmap_read(&t->negset, fp))
 		return -EINVAL;
- 	rc = next_entry(buf, fp, sizeof(u32));
+
+	rc = next_entry(buf, fp, sizeof(u32));
 	if (rc < 0)
 		return -EINVAL;
 	t->flags = le32_to_cpu(buf[0]);
- 	return 0;
+
+	return 0;
 }
- static int read_cons_helper(struct policydb *p,
+
+
+static int read_cons_helper(struct policydb *p,
 				struct constraint_node **nodep,
 				int ncons, int allowxtarget, void *fp)
 {
@@ -2819,15 +2825,18 @@ static int type_set_write(struct type_set *t, void *fp)
 {
 	int rc;
 	__le32 buf[1];
- 	if (ebitmap_write(&t->types, fp))
+
+	if (ebitmap_write(&t->types, fp))
 		return -EINVAL;
 	if (ebitmap_write(&t->negset, fp))
 		return -EINVAL;
- 	buf[0] = cpu_to_le32(t->flags);
+
+	buf[0] = cpu_to_le32(t->flags);
 	rc = put_entry(buf, sizeof(u32), 1, fp);
 	if (rc)
 		return -EINVAL;
- 	return 0;
+
+	return 0;
 }
 
 static int write_cons_helper(struct policydb *p, struct constraint_node *node,

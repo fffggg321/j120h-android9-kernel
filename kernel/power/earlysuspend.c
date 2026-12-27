@@ -14,6 +14,8 @@
  */
 
 #include <linux/earlysuspend.h>
+#include <linux/fb.h>
+#include <linux/notifier.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/rtc.h>
@@ -188,3 +190,28 @@ suspend_state_t get_suspend_state(void)
 {
 	return requested_suspend_state;
 }
+
+/*
+ * Android 9 never writes "on" to /sys/power/state, so late_resume (touch,
+ * keys, ...) would never run. Resume when the framebuffer is unblanked.
+ */
+static int es_fb_notify(struct notifier_block *nb, unsigned long event,
+			void *data)
+{
+	struct fb_event *ev = data;
+
+	if (event == FB_EVENT_BLANK && ev && ev->data &&
+	    *(int *)ev->data == FB_BLANK_UNBLANK)
+		request_suspend_state(PM_SUSPEND_ON);
+	return 0;
+}
+
+static struct notifier_block es_fb_nb = {
+	.notifier_call = es_fb_notify,
+};
+
+static int __init es_fb_init(void)
+{
+	return fb_register_client(&es_fb_nb);
+}
+late_initcall(es_fb_init);

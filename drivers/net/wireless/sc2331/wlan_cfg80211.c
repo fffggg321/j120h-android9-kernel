@@ -757,6 +757,7 @@ u8 sprdwl_find_ssid_count(wlan_vif_t *vif)
 	return count;
 }
 
+extern void wlan_scan_guard_wait(void);
 static int wlan_cfg80211_scan(struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 10, 0))
 			      struct net_device *dev,
@@ -861,6 +862,7 @@ static int wlan_cfg80211_scan(struct wiphy *wiphy,
 	}
 	channels[0] = j;
 
+	wlan_scan_guard_wait();
 	ret = wlan_cmd_scan(vif_id, data, channels, scan_ssids_len);
 	if (ret) {
 		printkd("wlan_cmd_scan failed with ret %d\n", ret);

@@ -248,6 +248,13 @@ static int wlan_xmit(struct sk_buff *skb, struct net_device *dev)
 	struct sk_buff *wapi_skb;
 
 	vif = ndev_to_vif(dev);
+	/* j120h port: vif not opened in CP2 yet (e.g. p2p0 brought up by Android) -
+	 * sending data for it hangs the firmware, so drop */
+	if (ITM_NONE_MODE == vif->mode) {
+		dev_kfree_skb(skb);
+		dev->stats.tx_dropped++;
+		return NETDEV_TX_OK;
+	}
 	msg_q = wlan_tcpack_q(vif, skb->data, skb->len);
 
 	if (vif->cfg80211.cipher_type == WAPI

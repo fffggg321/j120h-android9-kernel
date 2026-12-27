@@ -87,6 +87,8 @@ typedef enum {
 
 	_MALI_UK_INIT_MEM                = 0,    /**< _mali_ukk_init_mem() */
 	_MALI_UK_TERM_MEM,                       /**< _mali_ukk_term_mem() */
+	_MALI_UK_GET_BIG_BLOCK,                  /**< r4p1 userspace ABI: stub */
+	_MALI_UK_FREE_BIG_BLOCK,                 /**< r4p1 userspace ABI: stub */
 	_MALI_UK_MAP_MEM,                        /**< _mali_ukk_mem_mmap() */
 	_MALI_UK_UNMAP_MEM,                      /**< _mali_ukk_mem_munmap() */
 	_MALI_UK_QUERY_MMU_PAGE_TABLE_DUMP_SIZE, /**< _mali_ukk_mem_get_mmu_page_table_dump_size() */
