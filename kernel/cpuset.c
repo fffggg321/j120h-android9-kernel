@@ -904,6 +904,11 @@ static int update_cpumask(struct cpuset *cs, struct cpuset *trialcs,
 			cpumask_copy(trialcs->cpus_allowed,
 				     parent_cs(cs)->cpus_allowed);
 	}
+	retval = validate_change(cs, trialcs);
+	if (retval < 0)
+		return retval;
+
+	/* Nothing to do if the cpus didn't change */
 	if (cpumask_equal(cs->cpus_requested, trialcs->cpus_requested) &&
 	    cpumask_equal(cs->cpus_allowed, trialcs->cpus_allowed))
 		return 0;
